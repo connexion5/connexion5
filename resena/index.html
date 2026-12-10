@@ -72,6 +72,7 @@ footer{padding:18px var(--pad);flex-wrap:wrap;gap:6px 16px;border-top:1px solid 
   <section>
     <form id="f" novalidate>
       <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" name="Nombre" autocomplete="name" placeholder="Nombre y apellido o marca"><p class="err" id="e-nombre"></p></div>
+      <div><label for="marca">Marca o emprendimiento</label><input type="text" id="marca" name="Marca" autocomplete="organization" placeholder="Si fue para una marca, ¿cuál? (opcional)"></div>
       <div><label for="trabajo">¿Qué trabajo hicimos juntos?</label><input type="text" id="trabajo" name="Trabajo" placeholder="Ej.: sesión de fotos, contenido para mi marca, un evento"></div>
       <div><span class="lbl" id="l-stars">¿Cómo lo puntuarías?</span><div class="stars" role="radiogroup" aria-labelledby="l-stars" id="stars"></div><input type="hidden" name="Puntuación" id="puntaje"></div>
       <div><label for="resena">Tu reseña</label><textarea id="resena" name="Reseña" placeholder="Lo que quieras contar: la experiencia, las fotos, cómo te sentiste…"></textarea><p class="err" id="e-resena"></p></div>
@@ -112,7 +113,7 @@ f.addEventListener('submit',function(e){
   var btn=document.getElementById('send');btn.disabled=true;btn.firstChild.textContent='Enviando… ';
   fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Accept':'application/json'},body:fd})
   .then(function(res){return res.json().catch(function(){return {};}).then(function(j){if(!res.ok||j.success==='false'||j.success===false)throw 0;});})
-  .then(function(){if(WA_KEY){var pub=(f.querySelector('input[type=radio]:checked')||{}).value||'';var msg='Nueva reseña · Connexion5\n\n'+n+(fd.get('Trabajo')?' ('+fd.get('Trabajo')+')':'')+(val.value?'\n'+val.value:'')+'\n\n"'+r+'"\n\nPublicar: '+pub;try{fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA_PHONE)+'&apikey='+WA_KEY+'&text='+encodeURIComponent(msg),{mode:'no-cors'});}catch(x){}}f.style.display='none';document.getElementById('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});})
+  .then(function(){if(WA_KEY){var pub=(f.querySelector('input[type=radio]:checked')||{}).value||'';var msg='Nueva reseña · Connexion5\n\n'+n+(fd.get('Marca')?' · '+fd.get('Marca'):'')+(fd.get('Trabajo')?' ('+fd.get('Trabajo')+')':'')+(val.value?'\n'+val.value:'')+'\n\n"'+r+'"\n\nPublicar: '+pub;try{fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA_PHONE)+'&apikey='+WA_KEY+'&text='+encodeURIComponent(msg),{mode:'no-cors'});}catch(x){}}f.style.display='none';document.getElementById('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});})
   .catch(function(){btn.disabled=false;btn.firstChild.textContent='Enviar reseña ';document.getElementById('e-send').textContent='No se pudo enviar. Probá de nuevo en un momento.';});
 });
 })();

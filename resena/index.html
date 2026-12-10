@@ -70,13 +70,17 @@ footer{padding:18px var(--pad);flex-wrap:wrap;gap:6px 16px;border-top:1px solid 
     <p class="sign">— Yami</p>
   </section>
   <section>
-    <form id="f" novalidate>
+    <form id="f" novalidate action="https://formsubmit.co/byyamivarano@gmail.com" method="POST">
+      <input type="hidden" name="_subject" id="subj" value="Nueva reseña · Connexion5">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://connexion5.com/resena/?enviado=1">
       <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" name="Nombre" autocomplete="name" placeholder="Nombre y apellido o marca"><p class="err" id="e-nombre"></p></div>
       <div><label for="marca">Marca o emprendimiento</label><input type="text" id="marca" name="Marca" autocomplete="organization" placeholder="Si fue para una marca, ¿cuál? (opcional)"></div>
       <div><label for="trabajo">¿Qué trabajo hicimos juntos?</label><input type="text" id="trabajo" name="Trabajo" placeholder="Ej.: sesión de fotos, contenido para mi marca, un evento"></div>
-      <div><span class="lbl" id="l-stars">¿Cómo lo puntuarías?</span><div class="stars" role="radiogroup" aria-labelledby="l-stars" id="stars"></div><input type="hidden" name="Puntuación" id="puntaje"></div>
-      <div><label for="resena">Tu reseña</label><textarea id="resena" name="Reseña" placeholder="Lo que quieras contar: la experiencia, las fotos, cómo te sentiste…"></textarea><p class="err" id="e-resena"></p></div>
-      <div><span class="lbl">¿Puedo publicarla en mi web?</span><div class="pills"><label><input type="radio" name="¿Se puede publicar?" value="Sí" checked><span>Sí, con mi nombre</span></label><label><input type="radio" name="¿Se puede publicar?" value="Sí, sin nombre"><span>Sí, sin mi nombre</span></label><label><input type="radio" name="¿Se puede publicar?" value="Prefiero que no"><span>Prefiero que no</span></label></div></div>
+      <div><span class="lbl" id="l-stars">¿Cómo lo puntuarías?</span><div class="stars" role="radiogroup" aria-labelledby="l-stars" id="stars"></div><input type="hidden" name="Puntaje" id="puntaje"></div>
+      <div><label for="resena">Tu reseña</label><textarea id="resena" name="Comentario" placeholder="Lo que quieras contar: la experiencia, las fotos, cómo te sentiste…"></textarea><p class="err" id="e-resena"></p></div>
+      <div><span class="lbl">¿Puedo publicarla en mi web?</span><div class="pills"><label><input type="radio" name="Publicar" value="Sí" checked><span>Sí, con mi nombre</span></label><label><input type="radio" name="Publicar" value="Sí, sin nombre"><span>Sí, sin mi nombre</span></label><label><input type="radio" name="Publicar" value="Prefiero que no"><span>Prefiero que no</span></label></div></div>
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><button class="btn" type="submit" id="send">Enviar reseña <span aria-hidden="true">→</span></button><p class="err" id="e-send"></p></div>
     </form>
@@ -101,6 +105,8 @@ box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)
 box.addEventListener('mouseover',function(e){var b=e.target.closest('button');if(b)paint(+b.dataset.v);});
 box.addEventListener('mouseleave',function(){paint(cur);});
 var f=document.getElementById('f');
+if(q.get('enviado')){f.style.display='none';document.getElementById('done').style.display='block';}
+window.addEventListener('pageshow',function(){var b=document.getElementById('send');b.disabled=false;b.firstChild.textContent='Enviar reseña ';});
 ['nombre','resena'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){document.getElementById('e-'+id).textContent='';});});
 f.addEventListener('submit',function(e){
   e.preventDefault();
@@ -109,12 +115,10 @@ f.addEventListener('submit',function(e){
   if(r.length<3){document.getElementById('e-resena').textContent='Escribí tu reseña antes de enviar.';ok=false;}
   if(!ok)return;
   var fd=new FormData(f);if(fd.get('_honey'))return;
-  fd.append('_subject','Nueva reseña de '+n+' · Connexion5');fd.append('_template','table');fd.append('_captcha','false');
+  document.getElementById('subj').value='Nueva reseña de '+n+' · Connexion5';
+  if(WA_KEY){var pub=fd.get('Publicar')||'';var msg='Nueva reseña · Connexion5\n\n'+n+(fd.get('Marca')?' · '+fd.get('Marca'):'')+(fd.get('Trabajo')?' ('+fd.get('Trabajo')+')':'')+(val.value?'\n'+val.value:'')+'\n\n"'+r+'"\n\nPublicar: '+pub;try{fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA_PHONE)+'&apikey='+WA_KEY+'&text='+encodeURIComponent(msg),{mode:'no-cors',keepalive:true});}catch(x){}}
   var btn=document.getElementById('send');btn.disabled=true;btn.firstChild.textContent='Enviando… ';
-  fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Accept':'application/json'},body:fd})
-  .then(function(res){return res.json().catch(function(){return {};}).then(function(j){if(!res.ok||j.success==='false'||j.success===false)throw 0;});})
-  .then(function(){if(WA_KEY){var pub=(f.querySelector('input[type=radio]:checked')||{}).value||'';var msg='Nueva reseña · Connexion5\n\n'+n+(fd.get('Marca')?' · '+fd.get('Marca'):'')+(fd.get('Trabajo')?' ('+fd.get('Trabajo')+')':'')+(val.value?'\n'+val.value:'')+'\n\n"'+r+'"\n\nPublicar: '+pub;try{fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA_PHONE)+'&apikey='+WA_KEY+'&text='+encodeURIComponent(msg),{mode:'no-cors'});}catch(x){}}f.style.display='none';document.getElementById('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});})
-  .catch(function(){btn.disabled=false;btn.firstChild.textContent='Enviar reseña ';document.getElementById('e-send').textContent='No se pudo enviar. Probá de nuevo en un momento.';});
+  setTimeout(function(){f.submit();},WA_KEY?400:0);
 });
 })();
 </script>

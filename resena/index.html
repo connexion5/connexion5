@@ -72,10 +72,10 @@ footer{padding:18px var(--pad);flex-wrap:wrap;gap:6px 16px;border-top:1px solid 
   <section>
     <form id="f" novalidate>
       <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" name="Nombre" autocomplete="name" placeholder="Nombre y apellido o marca"><p class="err" id="e-nombre"></p></div>
-      <div><label for="trabajo">¿Qué trabajo hicimos juntos?</label><input type="text" id="trabajo" name="Trabajo" placeholder="Ej.: Festival de patín, sesión de fotos, contenido para mi marca"></div>
+      <div><label for="trabajo">¿Qué trabajo hicimos juntos?</label><input type="text" id="trabajo" name="Trabajo" placeholder="Ej.: sesión de fotos, contenido para mi marca, un evento"></div>
       <div><span class="lbl" id="l-stars">¿Cómo lo puntuarías?</span><div class="stars" role="radiogroup" aria-labelledby="l-stars" id="stars"></div><input type="hidden" name="Puntuación" id="puntaje"></div>
       <div><label for="resena">Tu reseña</label><textarea id="resena" name="Reseña" placeholder="Lo que quieras contar: la experiencia, las fotos, cómo te sentiste…"></textarea><p class="err" id="e-resena"></p></div>
-      <div><span class="lbl">¿Puedo publicarla en mi web?</span><div class="pills"><label><input type="radio" name="¿Se puede publicar?" value="Sí" checked><span>Sí, con mi nombre</span></label><label><input type="radio" name="¿Se puede publicar?" value="Sí, sin nombre"><span>Sí, sin mi nombre</span></label><label><input type="radio" name="¿Se puede publicar?" value="No"><span>No, es solo para vos</span></label></div></div>
+      <div><span class="lbl">¿Puedo publicarla en mi web?</span><div class="pills"><label><input type="radio" name="¿Se puede publicar?" value="Sí" checked><span>Sí, con mi nombre</span></label><label><input type="radio" name="¿Se puede publicar?" value="Sí, sin nombre"><span>Sí, sin mi nombre</span></label><label><input type="radio" name="¿Se puede publicar?" value="Prefiero que no"><span>Prefiero que no</span></label></div></div>
       <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><button class="btn" type="submit" id="send">Enviar reseña <span aria-hidden="true">→</span></button><p class="err" id="e-send"></p></div>
     </form>
@@ -90,6 +90,7 @@ footer{padding:18px var(--pad);flex-wrap:wrap;gap:6px 16px;border-top:1px solid 
 <script>
 (function(){
 var MAIL='byyamivarano@gmail.com';
+var WA_PHONE='+5493417422433',WA_KEY='';
 var q=new URLSearchParams(location.search);var t=q.get('t')||q.get('trabajo');if(t)document.getElementById('trabajo').value=t;
 var box=document.getElementById('stars'),val=document.getElementById('puntaje'),cur=0;
 var star='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.7-5.1 4.6 1.5 6.7L12 17.3l-6.1 3.4 1.5-6.7L2.3 9.4l6.8-.7z"/></svg>';
@@ -111,7 +112,7 @@ f.addEventListener('submit',function(e){
   var btn=document.getElementById('send');btn.disabled=true;btn.firstChild.textContent='Enviando… ';
   fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{'Accept':'application/json'},body:fd})
   .then(function(res){return res.json().catch(function(){return {};}).then(function(j){if(!res.ok||j.success==='false'||j.success===false)throw 0;});})
-  .then(function(){f.style.display='none';document.getElementById('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});})
+  .then(function(){if(WA_KEY){var pub=(f.querySelector('input[type=radio]:checked')||{}).value||'';var msg='Nueva reseña · Connexion5\n\n'+n+(fd.get('Trabajo')?' ('+fd.get('Trabajo')+')':'')+(val.value?'\n'+val.value:'')+'\n\n"'+r+'"\n\nPublicar: '+pub;try{fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA_PHONE)+'&apikey='+WA_KEY+'&text='+encodeURIComponent(msg),{mode:'no-cors'});}catch(x){}}f.style.display='none';document.getElementById('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});})
   .catch(function(){btn.disabled=false;btn.firstChild.textContent='Enviar reseña ';document.getElementById('e-send').textContent='No se pudo enviar. Probá de nuevo en un momento.';});
 });
 })();

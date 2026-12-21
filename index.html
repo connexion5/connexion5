@@ -56,7 +56,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .cv-word span{display:inline-block;opacity:0;transform:translateY(30%);animation:cvin 1s cubic-bezier(.2,.7,.2,1) forwards}
 body.loading .cv-word span{animation-play-state:paused}
 @keyframes cvin{to{opacity:1;transform:none}}
-.cv-r3{position:absolute;left:var(--pad);right:var(--pad);bottom:20px;display:grid;grid-template-columns:24% 1fr auto;gap:4%;align-items:end}
+.cv-r3{position:absolute;left:var(--pad);right:var(--pad);bottom:20px;display:grid;grid-template-columns:1fr auto 1fr;gap:4%;align-items:end}.cv-r3>a:last-child{justify-self:end}
 .cv-r3 nav{display:flex;gap:clamp(16px,2.4vw,36px)}
 .nav:not(.solid){opacity:0;pointer-events:none}
 .nav{transition:background .4s,padding .4s,opacity .4s}

@@ -70,19 +70,18 @@ footer{padding:18px var(--pad);flex-wrap:wrap;gap:6px 16px;border-top:1px solid 
     <p class="sign">— Yami</p>
   </section>
   <section>
-    <form id="f" novalidate action="https://formsubmit.co/byyamivarano@gmail.com" method="POST">
-      <input type="hidden" name="_subject" id="subj" value="Nueva reseña · Connexion5">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_next" value="https://connexion5.com/resena/?enviado=1">
+    <form id="f" novalidate action="https://api.web3forms.com/submit" method="POST">
+      <input type="hidden" name="access_key" value="676abf69-b89e-4d8d-872a-45a7a586f583">
+      <input type="hidden" name="subject" id="subj" value="Nueva reseña · Connexion5">
+      <input type="hidden" name="from_name" value="Reseñas Connexion5">
       <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" name="Nombre" autocomplete="name" placeholder="Nombre y apellido o marca"><p class="err" id="e-nombre"></p></div>
       <div><label for="marca">Marca o emprendimiento</label><input type="text" id="marca" name="Marca" autocomplete="organization" placeholder="Si fue para una marca, ¿cuál? (opcional)"></div>
       <div><label for="trabajo">¿Qué trabajo hicimos juntos?</label><input type="text" id="trabajo" name="Trabajo" placeholder="Ej.: sesión de fotos, contenido para mi marca, un evento"></div>
       <div><span class="lbl" id="l-stars">¿Cómo lo puntuarías?</span><div class="stars" role="radiogroup" aria-labelledby="l-stars" id="stars"></div><input type="hidden" name="Puntaje" id="puntaje"></div>
       <div><label for="resena">Tu reseña</label><textarea id="resena" name="Comentario" placeholder="Lo que quieras contar: la experiencia, las fotos, cómo te sentiste…"></textarea><p class="err" id="e-resena"></p></div>
       <div><span class="lbl">¿Puedo publicarla en mi web?</span><div class="pills"><label><input type="radio" name="Publicar" value="Sí" checked><span>Sí, con mi nombre</span></label><label><input type="radio" name="Publicar" value="Sí, sin nombre"><span>Sí, sin mi nombre</span></label><label><input type="radio" name="Publicar" value="Prefiero que no"><span>Prefiero que no</span></label></div></div>
-      <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div><button class="btn" type="submit" id="send">Enviar reseña <span aria-hidden="true">→</span></button><p class="err" id="e-send"></p></div>
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div><button class="btn" type="submit" id="send">Enviar reseña <span aria-hidden="true">→</span></button><p class="err" id="e-send"></p><p id="wa-alt" style="display:none;margin-top:10px;font-size:14px"><a id="wa-link" href="#" target="_blank" rel="noopener" style="border-bottom:1px solid currentColor">Enviarla por WhatsApp</a></p></div>
     </form>
     <div class="done" id="done" role="status">
       <h2>¡Gracias!</h2>
@@ -94,7 +93,6 @@ footer{padding:18px var(--pad);flex-wrap:wrap;gap:6px 16px;border-top:1px solid 
 <footer><span>Connexion5 Studio</span><span>Dirección creativa · Fotografía</span></footer>
 <script>
 (function(){
-var MAIL='byyamivarano@gmail.com';
 var WA_PHONE='+5493417422433',WA_KEY='';
 var q=new URLSearchParams(location.search);var t=q.get('t')||q.get('trabajo');if(t)document.getElementById('trabajo').value=t;
 var box=document.getElementById('stars'),val=document.getElementById('puntaje'),cur=0;
@@ -114,11 +112,20 @@ f.addEventListener('submit',function(e){
   if(!n){document.getElementById('e-nombre').textContent='Escribí tu nombre.';ok=false;}
   if(r.length<3){document.getElementById('e-resena').textContent='Escribí tu reseña antes de enviar.';ok=false;}
   if(!ok)return;
-  var fd=new FormData(f);if(fd.get('_honey'))return;
+  var fd=new FormData(f);if(fd.get('botcheck'))return;
   document.getElementById('subj').value='Nueva reseña de '+n+' · Connexion5';
-  if(WA_KEY){var pub=fd.get('Publicar')||'';var msg='Nueva reseña · Connexion5\n\n'+n+(fd.get('Marca')?' · '+fd.get('Marca'):'')+(fd.get('Trabajo')?' ('+fd.get('Trabajo')+')':'')+(val.value?'\n'+val.value:'')+'\n\n"'+r+'"\n\nPublicar: '+pub;try{fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA_PHONE)+'&apikey='+WA_KEY+'&text='+encodeURIComponent(msg),{mode:'no-cors',keepalive:true});}catch(x){}}
-  var btn=document.getElementById('send');btn.disabled=true;btn.firstChild.textContent='Enviando… ';
-  setTimeout(function(){f.submit();},WA_KEY?400:0);
+  fd=new FormData(f);
+  var pub=fd.get('Publicar')||'';
+  var msg='Reseña · Connexion5\n\n'+n+(fd.get('Marca')?' · '+fd.get('Marca'):'')+(fd.get('Trabajo')?' ('+fd.get('Trabajo')+')':'')+(val.value?'\n'+val.value:'')+'\n\n"'+r+'"\n\nPublicar: '+pub;
+  if(WA_KEY){try{fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(WA_PHONE)+'&apikey='+WA_KEY+'&text='+encodeURIComponent(msg),{mode:'no-cors',keepalive:true});}catch(x){}}
+  var btn=document.getElementById('send'),es=document.getElementById('e-send'),alt=document.getElementById('wa-alt');
+  btn.disabled=true;btn.firstChild.textContent='Enviando… ';es.textContent='';alt.style.display='none';
+  var ctrl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctrl)ctrl.abort();},20000);
+  var data={};fd.forEach(function(v,k){if(k!=='botcheck')data[k]=v;});
+  fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(data),signal:ctrl?ctrl.signal:undefined})
+  .then(function(res){return res.json().then(function(j){if(!res.ok||!j.success)throw 0;});})
+  .then(function(){clearTimeout(tm);f.style.display='none';document.getElementById('done').style.display='block';window.scrollTo({top:0,behavior:'smooth'});})
+  .catch(function(){clearTimeout(tm);btn.disabled=false;btn.firstChild.textContent='Enviar reseña ';es.textContent='No se pudo enviar. Probá de nuevo o mandala por WhatsApp:';document.getElementById('wa-link').href='https://wa.me/5493417422433?text='+encodeURIComponent(msg);alt.style.display='block';});
 });
 })();
 </script>

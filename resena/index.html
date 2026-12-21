@@ -74,12 +74,12 @@ footer{padding:18px var(--pad);flex-wrap:wrap;gap:6px 16px;border-top:1px solid 
       <input type="hidden" name="access_key" value="676abf69-b89e-4d8d-872a-45a7a586f583">
       <input type="hidden" name="subject" id="subj" value="Nueva reseña · Connexion5">
       <input type="hidden" name="from_name" value="Reseñas Connexion5">
-      <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" name="Nombre" autocomplete="name" placeholder="Nombre y apellido o marca"><p class="err" id="e-nombre"></p></div>
+      <div><label for="nombre">Tu nombre</label><input type="text" id="nombre" name="Nombre" autocomplete="name" placeholder="Nombre y apellido"><p class="err" id="e-nombre"></p></div>
       <div><label for="marca">Marca o emprendimiento</label><input type="text" id="marca" name="Marca" autocomplete="organization" placeholder="Si fue para una marca, ¿cuál? (opcional)"></div>
       <div><label for="trabajo">¿Qué trabajo hicimos juntos?</label><input type="text" id="trabajo" name="Trabajo" placeholder="Ej.: sesión de fotos, contenido para mi marca, un evento"></div>
       <div><span class="lbl" id="l-stars">¿Cómo lo puntuarías?</span><div class="stars" role="radiogroup" aria-labelledby="l-stars" id="stars"></div><input type="hidden" name="Puntaje" id="puntaje"></div>
       <div><label for="resena">Tu reseña</label><textarea id="resena" name="Comentario" placeholder="Lo que quieras contar: la experiencia, las fotos, cómo te sentiste…"></textarea><p class="err" id="e-resena"></p></div>
-      <div><span class="lbl">¿Puedo publicarla en mi web?</span><div class="pills"><label><input type="radio" name="Publicar" value="Sí" checked><span>Sí, con mi nombre</span></label><label><input type="radio" name="Publicar" value="Sí, sin nombre"><span>Sí, sin mi nombre</span></label><label><input type="radio" name="Publicar" value="Prefiero que no"><span>Prefiero que no</span></label></div></div>
+      <div><span class="lbl" id="l-pub">¿Puedo compartirla en mi web y redes?</span><div class="pills"><label><input type="radio" name="Publicar" value="Sí, con mi nombre"><span>Sí, con mi nombre</span></label><label><input type="radio" name="Publicar" value="Sí, sin nombre"><span>Sí, sin mi nombre</span></label><label><input type="radio" name="Publicar" value="Prefiero que no"><span>Prefiero que no</span></label></div><p class="err" id="e-pub"></p></div>
       <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><button class="btn" type="submit" id="send">Enviar reseña <span aria-hidden="true">→</span></button><p class="err" id="e-send"></p><p id="wa-alt" style="display:none;margin-top:10px;font-size:14px"><a id="wa-link" href="#" target="_blank" rel="noopener" style="border-bottom:1px solid currentColor">Enviarla por WhatsApp</a></p></div>
     </form>
@@ -105,12 +105,14 @@ box.addEventListener('mouseleave',function(){paint(cur);});
 var f=document.getElementById('f');
 if(q.get('enviado')){f.style.display='none';document.getElementById('done').style.display='block';}
 window.addEventListener('pageshow',function(){var b=document.getElementById('send');b.disabled=false;b.firstChild.textContent='Enviar reseña ';});
+[].forEach.call(f.querySelectorAll('input[name=Publicar]'),function(x){x.addEventListener('change',function(){document.getElementById('e-pub').textContent='';});});
 ['nombre','resena'].forEach(function(id){document.getElementById(id).addEventListener('input',function(){document.getElementById('e-'+id).textContent='';});});
 f.addEventListener('submit',function(e){
   e.preventDefault();
   var n=document.getElementById('nombre').value.trim(),r=document.getElementById('resena').value.trim(),ok=true;
   if(!n){document.getElementById('e-nombre').textContent='Escribí tu nombre.';ok=false;}
   if(r.length<3){document.getElementById('e-resena').textContent='Escribí tu reseña antes de enviar.';ok=false;}
+  if(!f.querySelector('input[name=Publicar]:checked')){document.getElementById('e-pub').textContent='Elegí una opción.';ok=false;}
   if(!ok)return;
   var fd=new FormData(f);if(fd.get('botcheck'))return;
   document.getElementById('subj').value='Nueva reseña de '+n+' · Connexion5';
